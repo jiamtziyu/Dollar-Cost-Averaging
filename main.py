@@ -103,7 +103,16 @@ st.title("Dollar Cost Averaging Tool")
 # Chart
 start_date = str(year_start) + "-" + str(get_month_number(month_start)) + "-01"
 end_date = str(year_end) + "-" + str(get_month_number(month_end)) + "-01"
+if not ticker.strip():
+    st.error("Enter a ticker symbol, for example SPY.")
+    st.stop()
 historical_data = download_ticker_data(ticker, start_date, end_date)
+if historical_data.empty:
+    st.error(
+        f"No price data for '{ticker}' from {start_date} to {end_date}. "
+        "Check the ticker, and make sure the end month is after the start month. "
+        "If both are correct, the price source may be unavailable. Try again later.")
+    st.stop()
 dca_data = dollar_cost_average_strategy(historical_data, interval, investment, comm_per_share, comm_min_per_order,
                                         comm_max_per_order, platform_fee_per_share, platform_fee_min_per_order, platform_fee_max_per_order)
 

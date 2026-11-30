@@ -3,7 +3,12 @@ import pandas as pd
 
 
 def download_ticker_data(ticker, start_date, end_date):
-    data = yf.download(ticker, start=start_date, end=end_date)
+    # auto_adjust=False keeps "Close" as the price without dividend adjustment
+    data = yf.download(ticker, start=start_date, end=end_date, auto_adjust=False)
+
+    # A failed download returns no rows; let the caller report it
+    if data is None or data.empty:
+        return pd.DataFrame()
 
     # Flatten MultiIndex columns (if applicable)
     if isinstance(data.columns, pd.MultiIndex):
